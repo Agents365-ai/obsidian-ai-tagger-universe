@@ -78,7 +78,8 @@ async function main() {
         assert.deepEqual(called, ["note-1.md", "note-2.md"], "Cancelled files must not be passed to processor");
         assert.equal(result.processed, 2, "processed should match attempted files, not full batch.length");
         assert.equal(result.successCount, 2);
-        assert.equal(result.success, true);
+        assert.equal(result.success, false);
+        assert.equal(result.cancelled, true);
         assert.equal(result.errors.length, 0);
         assert.deepEqual(delays, [200], "Should not wait after cancellation");
     }

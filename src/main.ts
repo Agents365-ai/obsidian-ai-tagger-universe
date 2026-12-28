@@ -38,7 +38,7 @@ import {
     TAG_ANALYTICS_VIEW_TYPE,
 } from "./ui/views/TagAnalyticsView";
 import { TagOperations } from "./utils/tagOperations";
-import { BatchProcessResult } from "./utils/batchProcessor";
+import { BatchProcessor, BatchProcessResult } from "./utils/batchProcessor";
 import { getTranslations } from "./i18n";
 
 export default class AITaggerPlugin extends Plugin {

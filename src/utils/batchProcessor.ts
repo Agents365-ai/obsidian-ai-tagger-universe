@@ -13,6 +13,7 @@ export interface BatchProcessResult {
     processed: number;
     successCount: number;
     errors: Array<{ file: string; error: string }>;
+    cancelled: boolean;
 }
 
 export class BatchProcessor {
@@ -42,6 +43,7 @@ export class BatchProcessor {
         files: TFile[],
         processor: (file: TFile) => Promise<T>
     ): Promise<BatchProcessResult> {
+        this.isCancelled = false;
         const totalFiles = files.length;
         let processedCount = 0;
         let successCount = 0;
@@ -85,7 +87,7 @@ export class BatchProcessor {
                     // }
                     if (!this.isCancelled && i < batch.length - 1 && this.options.delayBetweenFiles) {
                          await this.delay(this.options.delayBetweenFiles);
-                    }
+                     }
                 }
 
                 // Update counts
@@ -119,10 +121,11 @@ export class BatchProcessor {
         }
 
         return {
-            success: errors.length === 0,
+            success: errors.length === 0 && !this.isCancelled,
             processed: processedCount,
             successCount,
-            errors
+            errors,
+            cancelled: this.isCancelled,
         };
     }
 }
