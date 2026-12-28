@@ -48,7 +48,9 @@ export default class AITaggerPlugin extends Plugin {
     private tagNetworkManager: TagNetworkManager;
     private tagAnalyticsManager: TagAnalyticsManager;
     private tagOperations: TagOperations;
+    private activeTagBatch?: BatchProcessor;
     public t = getTranslations(this.settings.interfaceLanguage);
+
 
     constructor(app: App, manifest: PluginManifest) {
         super(app, manifest);
@@ -194,6 +196,14 @@ export default class AITaggerPlugin extends Plugin {
         // Clean up resources; active requests are cancelled asynchronously
         void this.llmService?.dispose().catch(console.error);
         this.eventHandlers.cleanup();
+        this.activeTagBatch?.cancel();
+        this.tagOperations.cancelOperations();
+    }
+
+    //helper method
+    public cancelActiveBatchOperations(): void {
+    this.activeTagBatch?.cancel();
+    this.tagOperations.cancelOperations();
     }
 
     public async showTagNetwork(): Promise<void> {
@@ -394,51 +404,115 @@ export default class AITaggerPlugin extends Plugin {
         }
     }
 
+    // public async analyzeAndTagFiles(files: TFile[]): Promise<void> {
+    //     if (!files?.length) return;
+
+    //     const statusNotice = new Notice(
+    //         `Analyzing ${files.length} files...`,
+    //         0,
+    //     );
+
+    //     try {
+    //         let processed = 0,
+    //             successful = 0;
+    //         let lastNotice = Date.now();
+
+    //         for (const file of files) {
+    //             try {
+    //                 const content = await this.app.vault.read(file);
+    //                 if (!content.trim()) continue;
+
+    //                 // Use the unified method to analyze and tag
+    //                 const result = await this.analyzeAndTagNote(file, content);
+
+    //                 if (result.success) successful++;
+    //                 this.handleTagUpdateResult(result, true); // Silent mode
+    //                 processed++;
+
+    //                 // Update progress every 15 seconds
+    //                 if (Date.now() - lastNotice >= 15000) {
+    //                     new Notice(
+    //                         `Progress: ${processed}/${files.length} files processed`,
+    //                         3000,
+    //                     );
+    //                     lastNotice = Date.now();
+    //                 }
+    //             } catch {
+    //                 new Notice(`Error processing ${file.path}`, 4000);
+    //             }
+    //         }
+
+    //         new Notice(
+    //             `Successfully tagged ${successful} out of ${files.length} files`,
+    //             4000,
+    //         );
+    //     } catch {
+    //         new Notice("Failed to complete batch processing", 4000);
+    //     } finally {
+    //         statusNotice.hide();
+    //     }
+    // }
+
     public async analyzeAndTagFiles(files: TFile[]): Promise<void> {
         if (!files?.length) return;
 
-        const statusNotice = new Notice(
-            `Analyzing ${files.length} files...`,
-            0,
-        );
+        const batch = new BatchProcessor({ silent: true });
+        this.activeTagBatch = batch;
+
+        const fragment = document.createDocumentFragment();
+        const textEl = fragment.createSpan({
+            text: `Analyzing ${files.length} files... `,
+        });
+        const cancelBtn = fragment.createEl("button", {
+            text: this.t.modals.cancel,
+        });
+        cancelBtn.addEventListener("click", () => {
+            cancelBtn.disabled = true;
+            textEl.setText("Cancelling after current note... ");
+            batch.cancel();
+        });
+
+        const statusNotice = new Notice(fragment, 0);
 
         try {
-            let processed = 0,
-                successful = 0;
             let lastNotice = Date.now();
+            let completed = 0;
 
-            for (const file of files) {
-                try {
-                    const content = await this.app.vault.read(file);
-                    if (!content.trim()) continue;
+            const batchResult = await batch.processBatch(files, async (file) => {
+                const content = await this.app.vault.read(file);
+                if (!content.trim()) return;
 
-                    // Use the unified method to analyze and tag
-                    const result = await this.analyzeAndTagNote(file, content);
+                const result = await this.analyzeAndTagNote(file, content);
+                this.handleTagUpdateResult(result, true);
+                completed++;
 
-                    if (result.success) successful++;
-                    this.handleTagUpdateResult(result, true); // Silent mode
-                    processed++;
-
-                    // Update progress every 15 seconds
-                    if (Date.now() - lastNotice >= 15000) {
-                        new Notice(
-                            `Progress: ${processed}/${files.length} files processed`,
-                            3000,
-                        );
-                        lastNotice = Date.now();
-                    }
-                } catch {
-                    new Notice(`Error processing ${file.path}`, 4000);
+                if (Date.now() - lastNotice >= 15000) {
+                    textEl.setText(
+                        `Analyzing ${completed}/${files.length} files... `,
+                    );
+                    lastNotice = Date.now();
                 }
-            }
 
-            new Notice(
-                `Successfully tagged ${successful} out of ${files.length} files`,
-                4000,
-            );
+                if (!result.success) {
+                    throw new Error(result.message || "Failed to tag file");
+                }
+            });
+
+            if (batchResult.cancelled) {
+                new Notice(
+                    `${this.t.messages.operationCancelled} (${batchResult.processed}/${files.length})`,
+                    4000,
+                );
+            } else {
+                new Notice(
+                    `Successfully tagged ${batchResult.successCount} out of ${files.length} files`,
+                    4000,
+                );
+            }
         } catch {
             new Notice("Failed to complete batch processing", 4000);
         } finally {
+            this.activeTagBatch = undefined;
             statusNotice.hide();
         }
     }
