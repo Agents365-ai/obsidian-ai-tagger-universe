@@ -129,7 +129,10 @@ async function main() {
         assert.equal(result.processed, 4);
         assert.equal(result.successCount, 3);
         assert.equal(result.success, false);
-        assert.deepEqual(result.errors, [{ file: "note-2.md", error: "Simulated LLM failure" }]);
+        assert.deepEqual(
+        JSON.parse(JSON.stringify(result.errors)),
+            [{ file: "note-2.md", error: "Simulated LLM failure" }],
+        );
     }
 
     console.log("BatchProcessor cancellation and error checks passed.");
