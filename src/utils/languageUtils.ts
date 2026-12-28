@@ -7,7 +7,7 @@ export class LanguageUtils {
     /**
      * Maps language codes to their proper display names
      */
-    private static readonly LANGUAGE_NAMES: Record<string, string> = {
+    private static readonly LANGUAGE_NAMES: Record<LanguageCode, string> = {
         'default': 'Default',
         'ar': 'Arabic',
         'cs': 'Czech',
@@ -16,6 +16,7 @@ export class LanguageUtils {
         'en': 'English',
         'es': 'Spanish',
         'fr': 'French',
+        'he': 'Hebrew',
         'id': 'Indonesian',
         'it': 'Italian',
         'ja': 'Japanese',
@@ -42,14 +43,14 @@ export class LanguageUtils {
         if (!code || code === 'default') {
             return 'Default';
         }
-        return this.LANGUAGE_NAMES[code] || code;
+        return (this.LANGUAGE_NAMES as Record<string, string>)[code] || code;
     }
-    
+
     /**
      * Get all supported language codes and their display names
      * @returns Map of language codes to display names
      */
-    public static getLanguageOptions(): Record<string, string> {
+    public static getLanguageOptions(): Record<LanguageCode, string> {
         return { ...this.LANGUAGE_NAMES };
     }
-} 
+}
