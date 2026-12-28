@@ -82,9 +82,6 @@ export class BatchProcessor {
                         batchResults.push(false);
                     }
                     // Rate limiting: delay between files (except for last file in batch)
-                    // if (i < batch.length - 1 && this.options.delayBetweenFiles) {
-                    //     await this.delay(this.options.delayBetweenFiles);
-                    // }
                     if (!this.isCancelled && i < batch.length - 1 && this.options.delayBetweenFiles) {
                          await this.delay(this.options.delayBetweenFiles);
                      }
@@ -108,9 +105,6 @@ export class BatchProcessor {
             }
 
             // Rate limiting: delay between batches (except for last batch)
-            // if (this.options.delayBetweenBatches && batches.indexOf(batch) < batches.length - 1) {
-            //     await this.delay(this.options.delayBetweenBatches);
-            // }
             if (!this.isCancelled && this.options.delayBetweenBatches && batches.indexOf(batch) < batches.length - 1) {
                  await this.delay(this.options.delayBetweenBatches);
             }

@@ -404,55 +404,6 @@ export default class AITaggerPlugin extends Plugin {
         }
     }
 
-    // public async analyzeAndTagFiles(files: TFile[]): Promise<void> {
-    //     if (!files?.length) return;
-
-    //     const statusNotice = new Notice(
-    //         `Analyzing ${files.length} files...`,
-    //         0,
-    //     );
-
-    //     try {
-    //         let processed = 0,
-    //             successful = 0;
-    //         let lastNotice = Date.now();
-
-    //         for (const file of files) {
-    //             try {
-    //                 const content = await this.app.vault.read(file);
-    //                 if (!content.trim()) continue;
-
-    //                 // Use the unified method to analyze and tag
-    //                 const result = await this.analyzeAndTagNote(file, content);
-
-    //                 if (result.success) successful++;
-    //                 this.handleTagUpdateResult(result, true); // Silent mode
-    //                 processed++;
-
-    //                 // Update progress every 15 seconds
-    //                 if (Date.now() - lastNotice >= 15000) {
-    //                     new Notice(
-    //                         `Progress: ${processed}/${files.length} files processed`,
-    //                         3000,
-    //                     );
-    //                     lastNotice = Date.now();
-    //                 }
-    //             } catch {
-    //                 new Notice(`Error processing ${file.path}`, 4000);
-    //             }
-    //         }
-
-    //         new Notice(
-    //             `Successfully tagged ${successful} out of ${files.length} files`,
-    //             4000,
-    //         );
-    //     } catch {
-    //         new Notice("Failed to complete batch processing", 4000);
-    //     } finally {
-    //         statusNotice.hide();
-    //     }
-    // }
-
     public async analyzeAndTagFiles(files: TFile[]): Promise<void> {
         if (!files?.length) return;
 

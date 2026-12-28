@@ -1,4 +1,3 @@
-// Run with: node test-batch-processor.js
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const { buildSync } = require("esbuild");
@@ -57,7 +56,7 @@ function makeFiles(count) {
 }
 
 async function main() {
-    // 1. Cancellation mid-batch stops calling the LLM callback and counts accurately
+    // Cancellation mid-batch stops calling the LLM callback and counts accurately
     {
         delays.length = 0;
         const called = [];
@@ -84,7 +83,7 @@ async function main() {
         assert.deepEqual(delays, [200], "Should not wait after cancellation");
     }
 
-    // 2. Cancellation before next batch prevents subsequent batches from running
+    // Cancellation before next batch prevents subsequent batches from running
     {
         delays.length = 0;
         const called = [];
@@ -108,7 +107,7 @@ async function main() {
         assert.deepEqual(delays, [], "Should not wait for delayBetweenBatches after cancel");
     }
 
-    // 3. Errors are captured per file without stopping the rest of the batch
+    // Errors are captured per file without stopping the rest of the batch
     {
         const called = [];
         const batch = new BatchProcessor({
