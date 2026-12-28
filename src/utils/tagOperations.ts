@@ -38,7 +38,8 @@ export class TagOperations {
                 success: true,
                 processed: 0,
                 successCount: 0,
-                errors: []
+                errors: [],
+                cancelled: false,
             };
         }
 
