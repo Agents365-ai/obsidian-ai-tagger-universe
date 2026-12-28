@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "npx tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "node test-nested-tags-implementation.js && node test-github-issues.js && node test-review-fixes.js",
     "version": "node version-bump.mjs && git add manifest.json versions.json"
   },
   "keywords": [
