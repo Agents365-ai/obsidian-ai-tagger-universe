@@ -67,8 +67,9 @@ export class BatchProcessor {
                     const file = batch[i];
                     // Check cancellation before processing each file
                     if (this.isCancelled) {
-                        batchResults.push(false);
-                        continue;
+                        // batchResults.push(false);
+                        // continue;
+                        break;
                     }
                     try {
                         await processor(file);
@@ -79,15 +80,19 @@ export class BatchProcessor {
                         batchResults.push(false);
                     }
                     // Rate limiting: delay between files (except for last file in batch)
-                    if (i < batch.length - 1 && this.options.delayBetweenFiles) {
-                        await this.delay(this.options.delayBetweenFiles);
+                    // if (i < batch.length - 1 && this.options.delayBetweenFiles) {
+                    //     await this.delay(this.options.delayBetweenFiles);
+                    // }
+                    if (!this.isCancelled && i < batch.length - 1 && this.options.delayBetweenFiles) {
+                         await this.delay(this.options.delayBetweenFiles);
                     }
                 }
 
                 // Update counts
                 const batchSuccesses = batchResults.filter(Boolean).length;
                 successCount += batchSuccesses;
-                processedCount += batch.length;
+                // processedCount += batch.length;
+                processedCount += batchResults.length;
 
                 // Show progress update if enough time has passed or we're done
                 const currentTime = Date.now();
@@ -101,8 +106,11 @@ export class BatchProcessor {
             }
 
             // Rate limiting: delay between batches (except for last batch)
-            if (this.options.delayBetweenBatches && batches.indexOf(batch) < batches.length - 1) {
-                await this.delay(this.options.delayBetweenBatches);
+            // if (this.options.delayBetweenBatches && batches.indexOf(batch) < batches.length - 1) {
+            //     await this.delay(this.options.delayBetweenBatches);
+            // }
+            if (!this.isCancelled && this.options.delayBetweenBatches && batches.indexOf(batch) < batches.length - 1) {
+                 await this.delay(this.options.delayBetweenBatches);
             }
         }
 
